@@ -1,0 +1,389 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="api_explorer.ApiExplorerApp">
+    <div class="o_api_explorer">
+        <h2 class="mb-4">Rest API Manager</h2>
+
+        <!-- ── API Key ──────────────────────────────────────────────────────── -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">
+                <i class="fa fa-key me-1"/> API Key
+            </label>
+            <div class="input-group">
+                <input
+                    t-att-type="state.showApiKey ? 'text' : 'password'"
+                    class="form-control font-monospace"
+                    placeholder="Paste your raw API key here"
+                    t-att-value="state.apiKey"
+                    t-on-input="onApiKeyInput"
+                />
+                <button class="btn btn-outline-secondary" type="button" t-on-click="toggleApiKeyVisibility">
+                    <i t-att-class="state.showApiKey ? 'fa fa-eye-slash' : 'fa fa-eye'"/>
+                </button>
+                <button class="btn btn-outline-danger" type="button" t-on-click="clearApiKey">
+                    <i class="fa fa-trash"/>
+                </button>
+            </div>
+            <div class="form-text">
+                <t t-if="state.apiKey">
+                    <i class="fa fa-check-circle text-success me-1"/>
+                    Key saved in browser — persists on refresh.
+                </t>
+                <t t-else="">
+                    <i class="fa fa-info-circle me-1"/>
+                    Paste your key once — it will be remembered.
+                </t>
+            </div>
+        </div>
+
+        <!-- ── Model Selection ──────────────────────────────────────────────── -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Model</label>
+            <!-- ✅ Fixed: uses onModelChange -->
+            <select class="form-select" t-on-change="onModelChange">
+                <option value="">Select model</option>
+                <option
+                    t-foreach="state.models"
+                    t-as="m"
+                    t-key="m.model"
+                    t-att-value="m.model"
+                    t-att-selected="state.model === m.model"
+                >
+                    <t t-esc="m.name"/>
+                </option>
+            </select>
+        </div>
+
+        <!-- ── Method Selection ─────────────────────────────────────────────── -->
+        <div class="mb-3">
+            <label class="form-label fw-bold">Method</label>
+            <!-- ✅ Fixed: uses onMethodChange, reflects current state -->
+            <select
+                class="form-select"
+                t-on-change="onMethodChange"
+                t-att-disabled="!state.model"
+            >
+                <option value="">Select method</option>
+                <option value="get"    t-att-selected="state.method === 'get'">GET - Fetch Records</option>
+                <option value="post"   t-att-selected="state.method === 'post'">POST - Create Record</option>
+                <option value="put"    t-att-selected="state.method === 'put'">PUT - Update Record</option>
+                <option value="delete" t-att-selected="state.method === 'delete'">DELETE - Delete Record</option>
+            </select>
+        </div>
+
+        <!-- ── cURL Example ─────────────────────────────────────────────────── -->
+        <div t-if="state.model and state.method" class="mb-4">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">cURL Example</h5>
+                </div>
+                <div class="card-body p-0 position-relative">
+                    <button class="btn btn-sm curl-copy-btn" type="button" t-on-click="copyCurl">
+                        <i class="fa fa-copy me-1"/> Copy
+                    </button>
+                    <pre class="curl-example"><t t-esc="generateCurl()"/></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- ── GET METHOD ───────────────────────────────────────────────────── -->
+        <div t-if="state.method === 'get'" class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fa fa-download me-2"/>Fetch Records (GET)</h4>
+            </div>
+            <div class="card-body">
+
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold">
+                            <i class="fa fa-list me-1"/>Records per page
+                        </label>
+                        <select class="form-select" t-model="state.pageSize" t-on-change="onPageSizeChange">
+                            <option value="10">10</option>
+                            <option value="25">25</option>
+                            <option value="50">50</option>
+                            <option value="100" selected="selected">100</option>
+                            <option value="250">250</option>
+                            <option value="500">500</option>
+                            <option value="1000">1000</option>
+                        </select>
+                        <small class="text-muted">Maximum 1000 records per page</small>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        <i class="fa fa-filter me-1"/>Filters
+                    </label>
+                    <div class="border rounded p-2 bg-light">
+                        <DomainSelector
+                            resModel="state.model"
+                            domain="state.domain"
+                            readonly="false"
+                            update.bind="onDomainUpdate"
+                        />
+                    </div>
+                </div>
+
+                <!-- Pagination Controls -->
+                <div t-if="state.totalPages > 1" class="mt-3">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination pagination-lg justify-content-center mb-3">
+                            <li class="page-item" t-att-class="{'disabled': !state.hasPrevious}">
+                                <button class="page-link" type="button" t-on-click="goToFirstPage" t-att-disabled="!state.hasPrevious">
+                                    <i class="fa fa-angle-double-left"/>
+                                </button>
+                            </li>
+                            <li class="page-item" t-att-class="{'disabled': !state.hasPrevious}">
+                                <button class="page-link" type="button" t-on-click="goToPreviousPage" t-att-disabled="!state.hasPrevious">
+                                    <i class="fa fa-angle-left"/>
+                                </button>
+                            </li>
+                            <t t-foreach="getPageNumbers()" t-as="pageNum" t-key="pageNum">
+                                <li t-if="pageNum === '...'" class="page-item disabled">
+                                    <span class="page-link">...</span>
+                                </li>
+                                <li t-else="" class="page-item" t-att-class="{'active': pageNum === state.page}">
+                                    <button class="page-link" type="button" t-on-click="() => this.goToPage(pageNum)">
+                                        <t t-esc="pageNum"/>
+                                    </button>
+                                </li>
+                            </t>
+                            <li class="page-item" t-att-class="{'disabled': !state.hasNext}">
+                                <button class="page-link" type="button" t-on-click="goToNextPage" t-att-disabled="!state.hasNext">
+                                    <i class="fa fa-angle-right"/>
+                                </button>
+                            </li>
+                            <li class="page-item" t-att-class="{'disabled': !state.hasNext}">
+                                <button class="page-link" type="button" t-on-click="goToLastPage" t-att-disabled="!state.hasNext">
+                                    <i class="fa fa-angle-double-right"/>
+                                </button>
+                            </li>
+                        </ul>
+                    </nav>
+                    <div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+                        <label class="mb-0 text-muted">Jump to page:</label>
+                        <input
+                            type="number"
+                            class="form-control form-control-sm"
+                            style="width: 100px;"
+                            min="1"
+                            t-att-max="state.totalPages"
+                            t-att-value="state.page"
+                            t-on-change="(e) => this.goToPage(Number(e.target.value))"
+                        />
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+<!-- ── POST METHOD ──────────────────────────────────────────────────── -->
+<div t-if="state.method === 'post'" class="card mb-4">
+    <div class="card-header bg-success text-white">
+        <h4 class="mb-0"><i class="fa fa-plus-circle me-2"/>Create Record (POST)</h4>
+    </div>
+    <div class="card-body">
+        <t t-if="!state.fields">
+            <div class="text-muted">
+                <i class="fa fa-spinner fa-spin me-2"/>Loading fields...
+            </div>
+        </t>
+        <t t-elif="Object.keys(state.fields).length === 0">
+            <div class="alert alert-info">
+                <i class="fa fa-info-circle me-2"/>
+                No required fields found for this model.
+            </div>
+        </t>
+        <t t-else="">
+            <div class="alert alert-info py-2 mb-3">
+                <i class="fa fa-info-circle me-1"/>
+                Fields you must fill to create the record.
+                Fields with a <span class="badge bg-secondary">default</span> are auto-filled if skipped.
+            </div>
+            <div
+                t-foreach="Object.entries(state.fields || {})"
+                t-as="f"
+                t-key="f[0]"
+                class="mb-3"
+            >
+                <label class="form-label fw-bold">
+                    <t t-esc="f[1].string or f[0]"/>
+                    <code class="ms-1 text-muted small">(<t t-esc="f[0]"/>)</code>
+                    <span class="badge bg-danger ms-2"><t t-esc="f[1].type"/></span>
+                    <span class="text-danger ms-1">*</span>
+                    <t t-if="f[1].relation">
+                        <span class="badge bg-info ms-1"><t t-esc="f[1].relation"/></span>
+                    </t>
+                    <!-- ✅ Show default hint if Odoo auto-fills it -->
+                    <t t-if="f[1].has_default">
+                        <span class="badge bg-secondary ms-1">
+                            default: <t t-esc="f[1].default_value"/>
+                        </span>
+                    </t>
+                </label>
+
+                <!-- Selection -->
+                <t t-if="f[1].type === 'selection'">
+                    <select
+                        class="form-select"
+                        t-on-change="(e) => state.formData[f[0]] = e.target.value"
+                    >
+                        <option value=""><t t-if="f[1].has_default">-- Keep default: <t t-esc="f[1].default_value"/> --</t><t t-else="">-- Select --</t></option>
+                        <t t-foreach="Object.entries(f[1].selection_values || {})" t-as="opt" t-key="opt[0]">
+                            <option t-att-value="opt[0]"><t t-esc="opt[1]"/></option>
+                        </t>
+                    </select>
+                </t>
+
+                <!-- Boolean -->
+                <t t-elif="f[1].type === 'boolean'">
+                    <select
+                        class="form-select"
+                        t-on-change="(e) => state.formData[f[0]] = e.target.value"
+                    >
+                        <option value="">-- Select --</option>
+                        <option value="true">True</option>
+                        <option value="false">False</option>
+                    </select>
+                </t>
+
+                <!-- All other types -->
+                <t t-else="">
+                    <input
+                        type="text"
+                        class="form-control"
+                        t-att-placeholder="
+                            f[1].has_default                                             ? 'Default: ' + f[1].default_value + ' (skip to keep)' :
+                            f[1].type === 'integer'                                      ? 'Number e.g. 1' :
+                            f[1].type === 'float' or f[1].type === 'monetary'            ? 'Decimal e.g. 1.5' :
+                            f[1].type === 'many2one'                                     ? 'Record ID e.g. 5' :
+                            f[1].type === 'many2many'                                    ? 'Comma-separated IDs e.g. 1,2,3' :
+                            f[1].type === 'date'                                         ? 'YYYY-MM-DD' :
+                            f[1].type === 'datetime'                                     ? 'YYYY-MM-DD HH:MM:SS' :
+                            'Enter value'
+                        "
+                        t-on-input="(e) => state.formData[f[0]] = e.target.value"
+                    />
+                </t>
+            </div>
+        </t>
+    </div>
+</div>
+
+<!-- ── PUT METHOD ───────────────────────────────────────────────────── -->
+<div t-if="state.method === 'put'" class="card mb-4">
+    <div class="card-header bg-warning text-dark">
+        <h4 class="mb-0"><i class="fa fa-edit me-2"/>Update Record (PUT)</h4>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <label class="form-label fw-bold">
+                Record ID <span class="text-danger">*</span>
+            </label>
+            <input
+                type="number"
+                class="form-control"
+                placeholder="Enter record ID to update"
+                t-on-input="(e) => state.recordId = e.target.value"
+            />
+        </div>
+        <t t-if="!state.fields">
+            <div class="text-muted">
+                <i class="fa fa-spinner fa-spin me-2"/>Loading fields...
+            </div>
+        </t>
+        <t t-elif="Object.keys(state.fields).length === 0">
+            <div class="alert alert-info">
+                <i class="fa fa-info-circle me-2"/>
+                No required fields found for this model.
+            </div>
+        </t>
+        <t t-else="">
+            <div class="alert alert-info py-2 mb-3">
+                <i class="fa fa-info-circle me-1"/>
+                Fields required by the Odoo form view. Fill only what you want to update.
+            </div>
+            <div
+                t-foreach="Object.entries(state.fields || {})"
+                t-as="f"
+                t-key="f[0]"
+                class="mb-3"
+            >
+                <label class="form-label fw-bold">
+                    <t t-esc="f[1].string or f[0]"/>
+                    <code class="ms-1 text-muted small">(<t t-esc="f[0]"/>)</code>
+                    <span class="badge bg-secondary ms-2"><t t-esc="f[1].type"/></span>
+                    <span class="text-danger ms-1">*</span>
+                    <t t-if="f[1].relation">
+                        <span class="badge bg-info ms-1"><t t-esc="f[1].relation"/></span>
+                    </t>
+                </label>
+
+                <t t-if="f[1].type === 'selection'">
+                    <select
+                        class="form-select"
+                        t-on-change="(e) => state.formData[f[0]] = e.target.value"
+                    >
+                        <option value="">-- Keep current value --</option>
+                        <t t-foreach="Object.entries(f[1].selection_values || {})" t-as="opt" t-key="opt[0]">
+                            <option t-att-value="opt[0]"><t t-esc="opt[1]"/></option>
+                        </t>
+                    </select>
+                </t>
+                <t t-elif="f[1].type === 'boolean'">
+                    <select
+                        class="form-select"
+                        t-on-change="(e) => state.formData[f[0]] = e.target.value"
+                    >
+                        <option value="">-- Keep current value --</option>
+                        <option value="true">True</option>
+                        <option value="false">False</option>
+                    </select>
+                </t>
+                <t t-else="">
+                    <input
+                        type="text"
+                        class="form-control"
+                        t-att-placeholder="
+                            f[1].type === 'integer'                                      ? 'Number e.g. 1' :
+                            f[1].type === 'float' or f[1].type === 'monetary'            ? 'Decimal e.g. 1.5' :
+                            f[1].type === 'many2one'                                     ? 'Record ID e.g. 5' :
+                            f[1].type === 'many2many'                                    ? 'Comma-separated IDs e.g. 1,2,3' :
+                            f[1].type === 'date'                                         ? 'YYYY-MM-DD' :
+                            f[1].type === 'datetime'                                     ? 'YYYY-MM-DD HH:MM:SS' :
+                            'Enter value'
+                        "
+                        t-on-input="(e) => state.formData[f[0]] = e.target.value"
+                    />
+                </t>
+            </div>
+        </t>
+    </div>
+</div>
+        <!-- ── DELETE METHOD ────────────────────────────────────────────────── -->
+        <div t-if="state.method === 'delete'" class="card mb-4">
+            <div class="card-header bg-danger text-white">
+                <h4 class="mb-0"><i class="fa fa-trash me-2"/>Delete Record</h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning">
+                    <i class="fa fa-exclamation-triangle me-2"/>
+                    <strong>Warning:</strong> This action cannot be undone!
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-bold">
+                        Record ID <span class="text-danger">*</span>
+                    </label>
+                    <input
+                        type="number"
+                        class="form-control"
+                        placeholder="Enter record ID to delete"
+                        t-on-input="(e) => state.recordId = e.target.value"
+                    />
+                </div>
+            </div>
+        </div>
+    </div>
+</t>
+</templates>

@@ -1,0 +1,180 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ================= FORM VIEW ================= -->
+    <record id="view_api_token_form" model="ir.ui.view">
+        <field name="name">api.token.form</field>
+        <field name="model">api.token</field>
+        <field name="arch" type="xml">
+
+            <form string="API Token">
+
+                <header>
+
+                    <button name="action_generate_token"
+                            string="Generate / Regenerate Key"
+                            type="object"
+                            class="btn-primary"
+                            icon="fa-key"/>
+
+                    <button name="action_revoke"
+                            string="Revoke"
+                            type="object"
+                            class="btn-danger"
+                            attrs="{'invisible': [('active', '=', False)]}"
+                            confirm="This will immediately invalidate the token. Continue?"/>
+
+                    <button name="action_activate"
+                            string="Re-activate"
+                            type="object"
+                            attrs="{'invisible': [('active', '=', True)]}"/>
+
+                    <field name="active" widget="boolean_toggle"/>
+
+                </header>
+
+                <sheet>
+
+                    <!-- Revoked Banner -->
+                    <div class="alert alert-danger"
+                         role="alert"
+                         attrs="{'invisible': [('active', '=', True)]}">
+
+                        <i class="fa fa-ban me-2"/>
+                        This token has been revoked.
+
+                    </div>
+
+                    <!-- Expired Banner -->
+                    <div class="alert alert-warning"
+                         role="alert"
+                         attrs="{'invisible': [('is_expired', '=', False)]}">
+
+                        <i class="fa fa-clock-o me-2"/>
+                        This token has expired.
+
+                    </div>
+
+                    <!-- Plain Token -->
+                    <div class="alert alert-success"
+                         role="alert"
+                         attrs="{'invisible': [('plain_token', '=', False)]}">
+
+                        <h4>Your API Key</h4>
+
+                        <field name="plain_token"
+                               readonly="1"
+                               widget="copyclipboard"/>
+
+                    </div>
+
+                    <!-- Title -->
+                    <div class="oe_title">
+
+                        <label for="name"/>
+
+                        <h1>
+                            <field name="name"/>
+                        </h1>
+
+                    </div>
+
+                    <!-- Main -->
+                    <group>
+
+                        <group string="Token Info">
+
+                            <field name="user_id"/>
+                            <field name="active"/>
+                            <field name="expires_at"/>
+                            <field name="last_used"/>
+                            <field name="is_expired" invisible="1"/>
+
+                        </group>
+
+                        <group string="Extra">
+
+                            <field name="note"/>
+
+                        </group>
+
+                    </group>
+
+                    <!-- Hash -->
+                    <group string="Token Hash">
+
+                        <field name="token_hash"
+                               readonly="1"
+                               widget="copyclipboard"/>
+
+                    </group>
+
+                </sheet>
+
+            </form>
+
+        </field>
+    </record>
+
+    <!-- ================= LIST VIEW ================= -->
+    <record id="view_api_token_list" model="ir.ui.view">
+
+        <field name="name">api.token.list</field>
+        <field name="model">api.token</field>
+
+        <field name="arch" type="xml">
+
+            <tree string="API Tokens">
+
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="active"/>
+                <field name="expires_at"/>
+                <field name="last_used"/>
+
+            </tree>
+
+        </field>
+
+    </record>
+
+    <!-- ================= SEARCH VIEW ================= -->
+  <record id="view_api_token_search" model="ir.ui.view">
+    <field name="name">api.token.search</field>
+    <field name="model">api.token</field>
+
+    <field name="arch" type="xml">
+        <search string="API Tokens">
+
+            <field name="name"/>
+            <field name="user_id"/>
+
+            <filter name="active_filter"
+                    string="Active"
+                    domain="[('active','=',True)]"/>
+
+            <filter name="revoked_filter"
+                    string="Revoked"
+                    domain="[('active','=',False)]"/>
+
+        </search>
+    </field>
+</record>
+    <!-- ================= ACTION ================= -->
+    <record id="action_api_token" model="ir.actions.act_window">
+
+        <field name="name">API Keys</field>
+        <field name="res_model">api.token</field>
+        <field name="view_mode">tree,form</field>
+
+    </record>
+
+    <!-- ================= MENU ================= -->
+    <menuitem id="menu_api_token"
+              name="API Keys"
+              parent="menu_api_explorer_root"
+              action="action_api_token"
+              sequence="20"
+              groups="base.group_system"/>
+
+</odoo>

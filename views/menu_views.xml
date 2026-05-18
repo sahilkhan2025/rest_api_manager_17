@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- ROOT MENU -->
+    <menuitem id="menu_api_explorer_root"
+              name="REST API Manager"
+              sequence="10"
+              groups="base.group_system"/>
+
+</odoo>

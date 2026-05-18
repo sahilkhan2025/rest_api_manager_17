@@ -1,0 +1,392 @@
+.o_action_manager {
+    overflow-y: auto !important;
+    height: 100% !important;
+}
+
+.o_action {
+    overflow-y: auto !important;
+    height: 100% !important;
+}
+
+/* The root component wrapper Odoo uses */
+.o_action > .o_api_explorer,
+.o_action_manager > .o_api_explorer {
+    overflow-y: auto !important;
+    height: auto !important;
+}
+
+.o_api_explorer {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem;
+    /* DO NOT set height or overflow here — let the parent scroll */
+    height: auto !important;
+    overflow: visible !important;
+    box-sizing: border-box;
+}
+
+/* ============================================
+   CARDS & LAYOUT
+   ============================================ */
+
+.o_api_explorer .card {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    border: none;
+    margin-bottom: 2rem;
+    border-radius: 0.5rem;
+}
+
+.o_api_explorer .card-header {
+    border-bottom: none;
+    padding: 1rem 1.5rem;
+    border-radius: 0.5rem 0.5rem 0 0;
+}
+
+.o_api_explorer .card-body {
+    padding: 1.5rem;
+}
+
+/* ============================================
+   CURL EXAMPLE BOX WITH SCROLLING
+   ============================================ */
+
+.o_api_explorer .curl-example {
+    background-color: #1e1e1e;
+    color: #d4d4d4;
+    padding: 1.25rem;
+    border-radius: 0 0 0.5rem 0.5rem;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', 'Courier New', monospace;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    overflow-x: auto;
+    overflow-y: auto;
+    max-height: 250px;
+    margin: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    border: 1px solid #0d1117;
+}
+
+.o_api_explorer .curl-example::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+.o_api_explorer .curl-example::-webkit-scrollbar-track {
+    background: #0d1117;
+    border-radius: 5px;
+}
+
+.o_api_explorer .curl-example::-webkit-scrollbar-thumb {
+    background: #4a5568;
+    border-radius: 5px;
+    border: 2px solid #0d1117;
+}
+
+.o_api_explorer .curl-example::-webkit-scrollbar-thumb:hover {
+    background: #5a6678;
+}
+
+.o_api_explorer .curl-example {
+    scrollbar-width: thin;
+    scrollbar-color: #4a5568 #0d1117;
+}
+
+/* ============================================
+   FORM CONTROLS
+   ============================================ */
+
+.o_api_explorer .form-control,
+.o_api_explorer .form-select {
+    border-radius: 0.375rem;
+    border: 1px solid #dee2e6;
+    padding: 0.5rem 0.75rem;
+}
+
+.o_api_explorer .form-control:focus,
+.o_api_explorer .form-select:focus {
+    border-color: #86b7fe;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+}
+
+.o_api_explorer .form-label {
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: #495057;
+}
+
+.o_api_explorer textarea.form-control {
+    min-height: 100px;
+    resize: vertical;
+    font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+    font-size: 0.875rem;
+}
+
+/* ============================================
+   PAGINATION CONTROLS
+   ============================================ */
+
+.o_api_explorer .pagination {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+}
+
+.o_api_explorer .pagination .page-link {
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.375rem;
+    border: 1px solid #dee2e6;
+    color: #495057;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.o_api_explorer .pagination .page-link:hover:not(.disabled) {
+    background-color: #e9ecef;
+    border-color: #adb5bd;
+    transform: translateY(-2px);
+}
+
+.o_api_explorer .pagination .page-item.active .page-link {
+    background-color: #71639e;
+    border-color: #71639e;
+    color: white;
+    font-weight: 600;
+}
+
+.o_api_explorer .pagination .page-item.disabled .page-link {
+    background-color: #e9ecef;
+    border-color: #dee2e6;
+    color: #6c757d;
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+/* ============================================
+   BUTTONS
+   ============================================ */
+
+.o_api_explorer .btn {
+    border-radius: 0.375rem;
+    padding: 0.5rem 1rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.o_api_explorer .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+}
+
+.o_api_explorer .btn:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.o_api_explorer .btn[disabled],
+.o_api_explorer .btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.o_api_explorer .btn-lg {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+}
+
+/* ============================================
+   BADGES & ALERTS
+   ============================================ */
+
+.o_api_explorer .badge {
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+    border-radius: 0.25rem;
+}
+
+.o_api_explorer .alert {
+    border-left: 4px solid;
+    border-radius: 0.375rem;
+}
+
+.o_api_explorer .alert-warning {
+    border-left-color: #ffc107;
+    background-color: #fff3cd;
+    color: #664d03;
+}
+
+/* ============================================
+   ICONS & TYPOGRAPHY
+   ============================================ */
+
+.o_api_explorer h2 {
+    color: #212529;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+}
+
+.o_api_explorer h4 {
+    color: #212529;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.o_api_explorer h5 {
+    color: #212529;
+    font-weight: 500;
+}
+
+.o_api_explorer h6 {
+    color: #495057;
+    font-weight: 500;
+}
+
+.o_api_explorer .fa {
+    display: inline-block;
+}
+
+.o_api_explorer .fa-spinner {
+    animation: fa-spin 1s infinite linear;
+}
+
+@keyframes fa-spin {
+    0%  { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* ============================================
+   METHOD-SPECIFIC COLORS
+   ============================================ */
+
+.o_api_explorer .bg-primary  { background-color: #71639e !important; color: white; }
+.o_api_explorer .bg-success  { background-color: #198754 !important; color: white; }
+.o_api_explorer .bg-warning  { background-color: #ffc107 !important; color: #212529; }
+.o_api_explorer .bg-danger   { background-color: #dc3545 !important; color: white; }
+.o_api_explorer .bg-info     { background-color: #0dcaf0 !important; color: #212529; }
+.o_api_explorer .bg-light    { background-color: #f8f9fa !important; color: #212529; }
+
+/* ============================================
+   UTILITY
+   ============================================ */
+
+.o_api_explorer .text-muted   { color: #6c757d !important; }
+.o_api_explorer .text-danger  { color: #dc3545 !important; }
+.o_api_explorer .fw-bold      { font-weight: 700 !important; }
+.o_api_explorer small         { font-size: 0.875rem; }
+
+/* ============================================
+   COPY BUTTON
+   ============================================ */
+
+.o_api_explorer .position-relative {
+    position: relative;
+}
+
+.o_api_explorer .curl-copy-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 10;
+
+    background: rgba(0, 0, 0, 0.6);
+    border: none;
+    color: #ffffff;
+
+    font-size: 0.75rem;
+    padding: 4px 10px;
+    border-radius: 4px;
+
+    display: flex;
+    align-items: center;
+    gap: 4px;
+
+    transition: all 0.2s ease;
+}
+
+.o_api_explorer .curl-copy-btn:hover {
+    background: rgba(0, 0, 0, 0.85);
+    color: #ffffff;
+}
+
+/* Optional: make it appear only on hover */
+.o_api_explorer .curl-copy-btn {
+    opacity: 0;
+}
+
+.o_api_explorer .position-relative:hover .curl-copy-btn {
+    opacity: 1;
+}
+
+/* ============================================
+   LOADING STATE
+   ============================================ */
+
+.o_api_explorer .loading {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+/* ============================================
+   RESPONSIVE
+   ============================================ */
+
+@media (max-width: 768px) {
+    .o_api_explorer {
+        padding: 1rem;
+    }
+
+    .o_api_explorer .card         { margin-bottom: 1rem; }
+    .o_api_explorer .card-header  { padding: 0.75rem 1rem; }
+    .o_api_explorer .card-body    { padding: 1rem; }
+    .o_api_explorer h2            { font-size: 1.5rem; }
+    .o_api_explorer h4            { font-size: 1.1rem; }
+    .o_api_explorer .pagination   { font-size: 0.875rem; }
+
+    .o_api_explorer .pagination .page-link {
+        padding: 0.375rem 0.5rem;
+    }
+
+    .o_api_explorer .curl-example {
+        max-height: 150px;
+        font-size: 0.75rem;
+        padding: 0.75rem;
+    }
+
+    .o_api_explorer .btn-lg {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .o_api_explorer {
+        padding: 0.5rem;
+    }
+
+    .o_api_explorer .pagination .page-link {
+        padding: 0.25rem 0.4rem;
+        font-size: 0.75rem;
+    }
+}
+
+/* ============================================
+   ACCESSIBILITY
+   ============================================ */
+
+.o_api_explorer .pagination .page-link:focus {
+    outline: 2px solid #71639e;
+    outline-offset: 2px;
+}
+
+.o_api_explorer .btn:focus {
+    outline: 2px solid;
+    outline-offset: 2px;
+}
+
+/* ============================================
+   PRINT
+   ============================================ */
+
+@media print {
+    .o_api_explorer .card       { box-shadow: none; border: 1px solid #dee2e6; page-break-inside: avoid; }
+    .o_api_explorer .btn        { display: none; }
+    .o_api_explorer .pagination { display: none; }
+}
