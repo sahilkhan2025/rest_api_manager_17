@@ -1,14 +1,13 @@
 {
     'name': 'REST API Manager',
-    'version': '16.0.1.0.0',
+    'version': '17.0.0',
     'category': 'Technical',
     'summary': 'Dynamic REST API framework with API Explorer, token authentication, and rate limiting',
     'description': """
-            REST API Manager for Odoo 16
+            REST API Manager for Odoo 17
 
             Provides a secure and flexible REST API layer for all Odoo models.
-
-            Main Features:
+            Main Features
             --------------
             - Dynamic REST API (GET, POST, PUT, DELETE)
             - API Explorer CURL command generation

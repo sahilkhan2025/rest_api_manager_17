@@ -1,1 +1,0 @@
-This module package was adapted for Odoo 16.
